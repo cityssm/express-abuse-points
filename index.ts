@@ -61,13 +61,13 @@ export function shutdown(): void {
   }
 }
 
-function initializeDatabase(): void {
+function initializeDatabase(abuseDatabasePath: string): void {
   if (database !== undefined) {
     return
   }
 
   database = new DatabaseSync(
-    options.abuseDatabasePath === '' ? ':memory:' : options.abuseDatabasePath,
+    abuseDatabasePath === '' ? ':memory:' : abuseDatabasePath,
     {
       timeout: 10_000
     }
@@ -97,7 +97,7 @@ export function initialize(
   options = { ...OPTIONS_DEFAULT, ...optionsUser }
 
   if (database === undefined) {
-    initializeDatabase()
+    initializeDatabase(options.abuseDatabasePath)
 
     clearAbuseIntervalFunction = setInterval(
       clearExpiredAbuse,
@@ -134,7 +134,15 @@ function clearExpiredAbuse(): void {
   }
 }
 
-function getAbusePoints(tableName: TableName, trackingValue: string): number {
+function getAbusePoints(
+  tableName: TableName,
+  trackingValue: string,
+  abuseDatabasePath?: string
+): number {
+  if (database === undefined) {
+    initializeDatabase(abuseDatabasePath ?? options.abuseDatabasePath)
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
   const pointResult = database
     ?.prepare(/* sql */ `
@@ -151,7 +159,15 @@ function getAbusePoints(tableName: TableName, trackingValue: string): number {
   return pointResult?.abusePointsSum ?? 0
 }
 
-function clearAbusePoints(tableName: TableName, trackingValue: string): void {
+function clearAbusePoints(
+  tableName: TableName,
+  trackingValue: string,
+  abuseDatabasePath?: string
+): void {
+  if (database === undefined) {
+    initializeDatabase(abuseDatabasePath ?? options.abuseDatabasePath)
+  }
+
   database
     ?.prepare(/* sql */ `
       DELETE FROM ${tableName}
@@ -164,13 +180,17 @@ function clearAbusePoints(tableName: TableName, trackingValue: string): void {
 /**
  * Clears all abuse records from a requestor, expired or not.
  * @param request - The Express request.
+ * @param abuseDatabasePath - The path to the abuse database file. If not provided, the default from options will be used.
  */
-export function clearAbuse(request: Partial<express.Request>): void {
+export function clearAbuse(
+  request: Partial<express.Request>,
+  abuseDatabasePath?: string
+): void {
   if (options.byIP) {
     const ipAddress = getIP(request)
 
     if (ipAddress !== '') {
-      clearAbusePoints(tableNameIP, ipAddress)
+      clearAbusePoints(tableNameIP, ipAddress, abuseDatabasePath)
     }
   }
 
@@ -179,7 +199,7 @@ export function clearAbuse(request: Partial<express.Request>): void {
     const ipAddress = getXForwardedFor(request)
 
     if (ipAddress !== '') {
-      clearAbusePoints(tableNameXForwardedFor, ipAddress)
+      clearAbusePoints(tableNameXForwardedFor, ipAddress, abuseDatabasePath)
     }
   }
 }
@@ -187,14 +207,22 @@ export function clearAbuse(request: Partial<express.Request>): void {
 /**
  * Checks if the current requestor is considered from an abusive source.
  * @param request - The Express request.
+ * @param abuseDatabasePath - The path to the abuse database file. If not provided, the default from options will be used.
  * @returns `true` if the requestor is considered an abusive source.
  */
-export function isAbuser(request: Partial<express.Request>): boolean {
+export function isAbuser(
+  request: Partial<express.Request>,
+  abuseDatabasePath?: string
+): boolean {
   if (options.byIP) {
     const ipAddress = getIP(request)
 
     if (ipAddress !== '') {
-      const abusePoints = getAbusePoints(tableNameIP, ipAddress)
+      const abusePoints = getAbusePoints(
+        tableNameIP,
+        ipAddress,
+        abuseDatabasePath
+      )
 
       if (abusePoints >= options.abusePointsMax) {
         return true
@@ -206,7 +234,11 @@ export function isAbuser(request: Partial<express.Request>): boolean {
     const ipAddress = getXForwardedFor(request)
 
     if (ipAddress !== '') {
-      const abusePoints = getAbusePoints(tableNameXForwardedFor, ipAddress)
+      const abusePoints = getAbusePoints(
+        tableNameXForwardedFor,
+        ipAddress,
+        abuseDatabasePath
+      )
 
       if (abusePoints >= options.abusePointsMax) {
         return true
@@ -222,12 +254,18 @@ export function isAbuser(request: Partial<express.Request>): boolean {
  * @param request - The Express request.
  * @param abusePoints - The number of abuse points to apply.
  * @param expiryMillis - The length of time in milliseconds until the abuse points expire.
+ * @param abuseDatabasePath - The path to the abuse database file. If not provided, the default from options will be used.
  */
 export function recordAbuse(
   request: Partial<express.Request>,
   abusePoints: number = options.abusePoints,
-  expiryMillis: number = options.expiryMillis
+  expiryMillis: number = options.expiryMillis,
+  abuseDatabasePath = options.abuseDatabasePath
 ): void {
+  if (database === undefined) {
+    initializeDatabase(abuseDatabasePath)
+  }
+
   const expiryTimeMillis = Date.now() + expiryMillis
 
   if (options.byIP) {
