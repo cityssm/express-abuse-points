@@ -51,14 +51,15 @@ if (userDidSomethingBad) {
 The function to include in the Express application setup to initialize the middleware.
 It accepts the following options.
 
-| Property Name           | Description                                                                                     | Default Value           |
-| ----------------------- | ----------------------------------------------------------------------------------------------- | ----------------------- |
-| **byIP**                | Whether or not abuse points should be tracked by IP address.                                    | `true`                  |
-| **byXForwardedFor**     | Whether or not abuse points should be tracked by the X-Forwarded-For header (proxy situations). | `false`                 |
-| **abusePoints**         | The default number of points assigned to an abuse event.                                        | `1`                     |
-| **expiryMillis**        | The default number of milliseconds an abuse record is enforced before expiring.                 | `300000` (five minutes) |
-| **abusePointsMax**      | The total number of points a user can accumulate before being blocked.                          | `10`                    |
-| **clearIntervalMillis** | The frequency the memory is cleared of expired abuse records.                                   | `3600000`               |
+| Property Name           | Description                                                                                                | Default Value           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------- |
+| **byIP**                | Whether or not abuse points should be tracked by IP address.                                               | `true`                  |
+| **byXForwardedFor**     | Whether or not abuse points should be tracked by the X-Forwarded-For header (proxy situations).            | `false`                 |
+| **abusePoints**         | The default number of points assigned to an abuse event.                                                   | `1`                     |
+| **expiryMillis**        | The default number of milliseconds an abuse record is enforced before expiring.                            | `300000` (five minutes) |
+| **abusePointsMax**      | The total number of points a user can accumulate before being blocked.                                     | `10`                    |
+| **clearIntervalMillis** | The frequency the memory is cleared of expired abuse records.                                              | `3600000`               |
+| **abuseDatabasePath**   | The path to the SQLite database file used to store abuse records. If empty, an in-memory database is used. | `''`                    |
 
 ### `recordAbuse(req: Request, [abusePoints: number, [expiryMillis: number]])`
 
