@@ -1,4 +1,7 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-magic-numbers */
+/* eslint-disable node-test/no-async-describe */
+/* eslint-disable sonarjs/no-trivial-assertions */
 
 import assert from 'node:assert'
 import { after, before, describe, it } from 'node:test'
@@ -18,6 +21,9 @@ await describe('express-abuse-points', async () => {
     abusePoints.initialize({
       byIP: true,
       byXForwardedFor: true,
+
+      abuseDatabasePath: './test/abuse-database.db',
+
       abusePointsMax: 10,
       expiryMillis: 10_000,
       clearIntervalMillis: 5000
@@ -64,12 +70,14 @@ await describe('express-abuse-points', async () => {
   await it('Records abuse record with using all defaults', () => {
     abusePoints.recordAbuse(fakeRequest)
 
+    // eslint-disable-next-line node-test/no-constant-assertion
     assert.ok(true)
   })
 
   await it('Records abuse record with using no defaults', () => {
     abusePoints.recordAbuse(fakeRequest, 4, 1000)
 
+    // eslint-disable-next-line node-test/no-constant-assertion
     assert.ok(true)
   })
 })

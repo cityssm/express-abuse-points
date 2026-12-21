@@ -1,7 +1,7 @@
 /**
  * Options when initializing the middleware.
  */
-export interface AbuseCheckOptions {
+export type AbuseCheckOptions = {
     /**
      * Whether abuse points should be tracked by IP address.
      */
@@ -30,4 +30,10 @@ export interface AbuseCheckOptions {
      * The frequency the memory is cleared of expired abuse records.
      */
     clearIntervalMillis: number;
-}
+    /**
+     * The path to the abuse database file.
+     * When specified, the abuse records will be stored in this file.
+     * If not specified, the records will only be kept in memory.
+     */
+    abuseDatabasePath: string;
+};

@@ -6,7 +6,7 @@ import type { AbuseCheckOptions } from './types.js';
 export declare function shutdown(): void;
 /**
  * Initializes the middleware.
- * @param optionsUser - The options.
+ * @param optionsUser - The middleware options.
  * @returns The Express middleware.
  */
 export declare function initialize(optionsUser?: Partial<AbuseCheckOptions>): express.RequestHandler;
@@ -30,11 +30,11 @@ export declare function isAbuser(request: Partial<express.Request>): boolean;
 export declare function recordAbuse(request: Partial<express.Request>, abusePoints?: number, expiryMillis?: number): void;
 /**
  * Middleware setup function.
- * @param optionsUser - The options.
+ * @param optionsUser - The middleware options.
  * @returns - The middleware handler function.
  */
 export declare function abuseCheck(optionsUser?: Partial<AbuseCheckOptions>): express.RequestHandler;
-declare const _default: {
+declare const defaultExports: {
     abuseCheck: typeof abuseCheck;
     clearAbuse: typeof clearAbuse;
     initialize: typeof initialize;
@@ -42,4 +42,4 @@ declare const _default: {
     recordAbuse: typeof recordAbuse;
     shutdown: typeof shutdown;
 };
-export default _default;
+export default defaultExports;

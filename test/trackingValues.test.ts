@@ -1,4 +1,5 @@
 /* eslint-disable node-test/no-async-describe */
+
 import assert from 'node:assert'
 import { describe, it } from 'node:test'
 
@@ -26,10 +27,7 @@ await describe('trackingValues', async () => {
         }
       }
 
-      assert.strictEqual(
-        trackingValues.getXForwardedFor(fakeRequest),
-        testIp
-      )
+      assert.strictEqual(trackingValues.getXForwardedFor(fakeRequest), testIp)
     })
 
     await it('Returns a simple IPv6 address in the X-Forwarded-For header', () => {
@@ -49,10 +47,7 @@ await describe('trackingValues', async () => {
         }
       }
 
-      assert.strictEqual(
-        trackingValues.getXForwardedFor(fakeRequest),
-        testIp
-      )
+      assert.strictEqual(trackingValues.getXForwardedFor(fakeRequest), testIp)
     })
 
     await it('Returns the IP address less the port in the X-Forwarded-For header', () => {
@@ -62,10 +57,7 @@ await describe('trackingValues', async () => {
         }
       }
 
-      assert.strictEqual(
-        trackingValues.getXForwardedFor(fakeRequest),
-        testIp
-      )
+      assert.strictEqual(trackingValues.getXForwardedFor(fakeRequest), testIp)
     })
 
     await it('Returns the IPv6 address less the brackets and port in the X-Forwarded-For header (IIS reverse proxy)', () => {

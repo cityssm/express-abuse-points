@@ -1,4 +1,4 @@
-/* eslint-disable unicorn/no-top-level-assignment-in-function */
+/* eslint-disable @typescript-eslint/naming-convention */
 import { DatabaseSync } from 'node:sqlite';
 import { minutesToMillis } from '@cityssm/to-millis';
 import exitHook from 'exit-hook';
@@ -10,7 +10,8 @@ const OPTIONS_DEFAULT = Object.freeze({
     abusePoints: 1,
     abusePointsMax: 10,
     clearIntervalMillis: minutesToMillis(60),
-    expiryMillis: minutesToMillis(5)
+    expiryMillis: minutesToMillis(5),
+    abuseDatabasePath: ''
 });
 const tableNameIP = 'AbusePoints_IP';
 const tableNameXForwardedFor = 'AbusePoints_XForwardedFor';
@@ -45,7 +46,10 @@ function initializeDatabase() {
     if (database !== undefined) {
         return;
     }
-    database = new DatabaseSync(':memory:');
+    database = new DatabaseSync(options.abuseDatabasePath === '' ? ':memory:' : options.abuseDatabasePath, {
+        timeout: 10_000
+    });
+    database.exec('PRAGMA journal_mode = WAL;');
     database
         .prepare(`CREATE TABLE IF NOT EXISTS ${tableNameIP} ${tableColumnsCreate}`)
         .run();
@@ -55,7 +59,7 @@ function initializeDatabase() {
 }
 /**
  * Initializes the middleware.
- * @param optionsUser - The options.
+ * @param optionsUser - The middleware options.
  * @returns The Express middleware.
  */
 export function initialize(optionsUser) {
@@ -72,7 +76,6 @@ export function initialize(optionsUser) {
 function clearExpiredAbuse() {
     if (database !== undefined && options.byIP) {
         database
-            // eslint-disable-next-line sqlite-security/no-unsafe-query
             .prepare(/* sql */ `
         DELETE FROM ${tableNameIP}
         WHERE
@@ -82,7 +85,6 @@ function clearExpiredAbuse() {
     }
     if (database !== undefined && options.byXForwardedFor) {
         database
-            // eslint-disable-next-line sqlite-security/no-unsafe-query
             .prepare(/* sql */ `
         DELETE FROM ${tableNameXForwardedFor}
         WHERE
@@ -94,7 +96,6 @@ function clearExpiredAbuse() {
 function getAbusePoints(tableName, trackingValue) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
     const pointResult = database
-        // eslint-disable-next-line sqlite-security/no-unsafe-query
         ?.prepare(/* sql */ `
       SELECT
         SUM(abusePoints) AS abusePointsSum
@@ -109,7 +110,6 @@ function getAbusePoints(tableName, trackingValue) {
 }
 function clearAbusePoints(tableName, trackingValue) {
     database
-        // eslint-disable-next-line sqlite-security/no-unsafe-query
         ?.prepare(/* sql */ `
       DELETE FROM ${tableName}
       WHERE
@@ -174,7 +174,6 @@ export function recordAbuse(request, abusePoints = options.abusePoints, expiryMi
         const ipAddress = getIP(request);
         if (ipAddress !== '') {
             database
-                // eslint-disable-next-line sqlite-security/no-unsafe-query
                 ?.prepare(/* sql */ `
           INSERT INTO
             ${tableNameIP} ${tableColumnsInsert}
@@ -189,7 +188,6 @@ export function recordAbuse(request, abusePoints = options.abusePoints, expiryMi
         const ipAddress = getXForwardedFor(request);
         if (ipAddress !== '') {
             database
-                // eslint-disable-next-line sqlite-security/no-unsafe-query
                 ?.prepare(/* sql */ `
           INSERT INTO
             ${tableNameXForwardedFor} ${tableColumnsInsert}
@@ -218,14 +216,14 @@ function abuseCheckHandler(request, response, next) {
 }
 /**
  * Middleware setup function.
- * @param optionsUser - The options.
+ * @param optionsUser - The middleware options.
  * @returns - The middleware handler function.
  */
 export function abuseCheck(optionsUser) {
     initialize(optionsUser);
     return abuseCheckHandler;
 }
-export default {
+const defaultExports = {
     abuseCheck,
     clearAbuse,
     initialize,
@@ -233,3 +231,4 @@ export default {
     recordAbuse,
     shutdown
 };
+export default defaultExports;
