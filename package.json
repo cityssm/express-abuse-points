@@ -1,6 +1,6 @@
 {
   "name": "@cityssm/express-abuse-points",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "description": "Express.js middleware for tracking and blocking abusive behaviour.",
   "license": "MIT",
   "repository": "github:cityssm/express-abuse-points",
